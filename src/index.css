@@ -1,186 +1,79 @@
 @import "tailwindcss";
-:root {
-    --bg: #ffffff;
-    --card: #ff5100;
-    --accent: #ff0000;
-    --muted: #ffffff;
+
+@theme {
+  /* Typography: Instrument Serif for headlines/dish names (recipe-card
+     character), Work Sans for body/UI (clean and easy to scan). */
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Palette grounded in the actual food: banana-leaf green for the site's
+     "table setting", annatto/atsuete orange-red as the single strong
+     accent, rice-paper off-white for content surfaces. */
+  --color-leaf: #2f4a34;
+  --color-leaf-dark: #1c2e1f;
+  --color-paper: #f8f4e9;
+  --color-card: #ffffff;
+  --color-annatto: #d0472a;
+  --color-annatto-dark: #ac3a21;
+  --color-ink: #241f18;
 }
 
-* {
-    box-sizing: border-box
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-html,
-body,
-#root {
-    height: 100%
-}
+  html {
+    scroll-behavior: smooth;
+  }
 
-body {
-    margin: 0;
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-    background: var(--bg);
-    color: #000000;
-}
-
-.container {
-    width: min(1100px, 94%);
-    margin: 24px auto;
-}
-
-.header {
-    background: linear-gradient(90deg, #ff5900, #d84400);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
-    padding: 12px 0;
-}
-
-.header-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between
-}
-
-.header h1 {
-    margin: 0;
-    font-size: 20px
-}
-
-nav a {
-    margin-left: 14px;
-    text-decoration: none;
-    color: var(--muted)
-}
-
-nav a.active {
-    color: var(--accent);
-    font-weight: 600
-}
-
-.fav-count {
-    background: var(--accent);
-    color: white;
-    padding: 2px 8px;
-    border-radius: 999px;
-    margin-left: 8px;
-    font-size: 12px
-}
-
-.search-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 18px
-}
-
-.search-row input {
-    flex: 1;
-    padding: 10px;
-    border-radius: 8px;
-    border: 2px solid #ff5900
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 16px
-}
-
-.card {
-    background: var(--card);
-    border-radius: 10px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    cursor: pointer;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column
-}
-
-.card img {
-    width: 100%;
-    height: 160px;
-    object-fit: cover
-}
-
-.card-body {
-    padding: 12px
-}
-
-.card-body h3 {
-    margin: 0 0 6px;
-    font-size: 16px
-}
-
-.card-body p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 13px
-}
-
-.recipe-detail .detail-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-    align-items: start
-}
-
-.recipe-detail img {
-    width: 100%;
-    height: 320px;
-    object-fit: cover;
-    border-radius: 8px
-}
-
-.recipe-detail h2 {
-    margin-top: 0
-}
-
-.btn {
-    background: var(--accent);
-    color: white;
-    border: none;
-    padding: 10px 14px;
-    border-radius: 8px;
-    cursor: pointer
-}
-
-.btn.secondary {
-    background: #edf2ff;
-    color: var(--accent);
-    border: 1px solid #c7d2fe
-}
-
-.link-btn {
-    background: none;
-    border: none;
-    color: var(--accent);
-    cursor: pointer;
-    margin-bottom: 8px
-}
-
-.actions {
-    margin-top: 12px
-}
-
-@media (max-width:800px) {
-    .recipe-detail .detail-grid {
-        grid-template-columns: 1fr
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
     }
-    .card img {
-        height: 140px
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
     }
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
 }
 
-.cookbook-title {
-    font-family: 'Pacifico', cursive;
-    font-size: 2rem;
-    color: #ffffff;
+/* Utility for clamping card descriptions to two lines without a plugin. */
+@utility line-clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
-.cookbook-body {
-    font-family: 'Georgia', serif;
+/* A single, unambiguous focus ring. Stacking separate focus-visible:outline-*
+   utilities proved unreliable here (later same-specificity utility rules did
+   not consistently win), so the whole outline is set in one declaration. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-annatto);
+    outline-offset: 2px;
+  }
 }
 
-.cookbook-head {
-    font-family: 'Baskerville', serif;
-    color: #ffffff;
+@utility focus-ring-inverted {
+  &:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 2px;
+  }
 }
+

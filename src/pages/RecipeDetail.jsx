@@ -1,63 +1,124 @@
-import React from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import recipes from '../data/recipes.json'
-import { useFavorites } from '../contexts/FavoritesContext'
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { ArrowLeft, Heart } from "lucide-react";
+import recipes from "../data/recipes.json";
+import { useFavorites } from "../hooks/useFavorites";
+import { useDocumentHead } from "../hooks/useDocumentHead";
+import { Container } from "../components/ui/Container";
+import { CategoryBadge } from "../components/ui/CategoryBadge";
+import { Button } from "../components/ui/Button";
 
 export default function RecipeDetail() {
-  const { id } = useParams()
-  const navigate = useNavigate()
-  const recipe = recipes.find((r) => String(r.id) === String(id))
-  const { addFavorite, removeFavorite, isFavorite } = useFavorites()
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const recipe = recipes.find((r) => String(r.id) === String(id));
+  const { addFavorite, removeFavorite, isFavorite } = useFavorites();
+
+  useDocumentHead({
+    title: recipe ? recipe.name : "Recipe not found",
+    description: recipe?.description,
+  });
 
   if (!recipe) {
     return (
-      <main className="container">
-        <h2>Recipe not found</h2>
-        <button className="btn" onClick={() => navigate(-1)}>Go back</button>
-      </main>
-    )
+      <Container className="py-20 text-center">
+        <h2 className="font-display text-4xl text-ink">Recipe not found</h2>
+        <p className="mt-3 text-ink/60">
+          It might have been renamed or removed.
+        </p>
+        <Button as={Link} to="/" className="mt-6">
+          Back to all recipes
+        </Button>
+      </Container>
+    );
   }
 
+  const favorite = isFavorite(recipe.id);
+
   return (
-    <main className="container recipe-detail">
-      <button className="link-btn" onClick={() => navigate(-1)}>← Back</button>
-      <div className="detail-grid">
-        <img src={recipe.image} alt={recipe.name} />
+    <Container className="py-10">
+      <button
+        type="button"
+        onClick={() => navigate(-1)}
+        className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-ink/60 transition-colors hover:text-annatto focus-ring"
+      >
+        <ArrowLeft size={16} /> Back
+      </button>
+
+      <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+        <img
+          src={recipe.image}
+          alt={recipe.name}
+          className="aspect-square w-full rounded-3xl object-cover shadow-md lg:sticky lg:top-24"
+        />
+
         <div>
-          <h2>{recipe.name}</h2>
+          <CategoryBadge category={recipe.category} />
+          <div className="mt-3 flex items-start justify-between gap-4">
+            <h1 className="font-display text-4xl text-ink sm:text-5xl">
+              {recipe.name}
+            </h1>
+            <button
+              type="button"
+              onClick={() =>
+                favorite ? removeFavorite(recipe.id) : addFavorite(recipe.id)
+              }
+              aria-pressed={favorite}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink/15 transition-colors hover:border-annatto focus-ring"
+            >
+              <Heart
+                size={20}
+                className={favorite ? "fill-annatto text-annatto" : "text-ink/40"}
+              />
+            </button>
+          </div>
 
-          {/* 👇 All recipes use black text now */}
-          <p style={{ color: 'black' }}>
-            {recipe.description}
-          </p>
+          <p className="mt-4 max-w-prose text-ink/70">{recipe.description}</p>
 
-          <h3>Ingredients</h3>
-          <ul>
-            {recipe.ingredients.map((ing, i) => (
-              <li key={i}>{ing}</li>
+          <h2 className="mt-8 font-display text-2xl text-ink">Ingredients</h2>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {recipe.ingredients.map((ingredient, i) => (
+              <li
+                key={i}
+                className="flex items-start gap-2.5 text-sm text-ink/80"
+              >
+                <span
+                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-annatto"
+                  aria-hidden="true"
+                />
+                {ingredient}
+              </li>
             ))}
           </ul>
 
-          <h3>Instructions</h3>
-          <ol>
+          <h2 className="mt-8 font-display text-2xl text-ink">
+            Instructions
+          </h2>
+          <ol className="mt-3 space-y-3">
             {recipe.instructions.map((step, i) => (
-              <li key={i} style={{ marginBottom: 8 }}>{step}</li>
+              <li key={i} className="flex gap-3 text-sm text-ink/80">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-leaf text-xs font-semibold text-white">
+                  {i + 1}
+                </span>
+                <span className="pt-0.5">{step}</span>
+              </li>
             ))}
           </ol>
 
-          <div className="actions">
-            {isFavorite(recipe.id) ? (
-              <button className="btn secondary" onClick={() => removeFavorite(recipe.id)}>
-                Remove from Favorites
-              </button>
-            ) : (
-              <button className="btn" onClick={() => addFavorite(recipe.id)}>
-                Add to Favorites
-              </button>
-            )}
-          </div>
+          <Button
+            variant={favorite ? "secondary" : "primary"}
+            onClick={() =>
+              favorite ? removeFavorite(recipe.id) : addFavorite(recipe.id)
+            }
+            className="mt-8"
+          >
+            <Heart
+              size={16}
+              className={favorite ? "fill-annatto text-annatto" : ""}
+            />
+            {favorite ? "Remove from Favorites" : "Add to Favorites"}
+          </Button>
         </div>
       </div>
-    </main>
-  )
+    </Container>
+  );
 }
